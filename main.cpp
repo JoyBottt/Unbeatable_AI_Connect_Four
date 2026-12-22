@@ -53,6 +53,44 @@ public:
         }
         return false;
     }
+    bool isWin(colors player) const {
+    const int directions[4][2] = {
+        {0, 1},   // horizontal
+        {1, 0},   // vertical
+        {1, 1},   // diagonal down-right
+        {1, -1}   // diagonal down-left
+    };
+
+    for (int row = 0; row < rows; ++row) {
+        for (int col = 0; col < colms; ++col) {
+            if (board[row][col] != player) {
+                continue;
+            }
+
+            for (const auto& direction : directions) {
+                bool fourInARow = true;
+                
+                for (int step = 1; step < 4; ++step) {
+                    int nextRow = row + direction[0] * step;
+                    int nextCol = col + direction[1] * step;
+
+                    if (nextRow < 0 || nextRow >= rows ||
+                        nextCol < 0 || nextCol >= colms ||
+                        board[nextRow][nextCol] != player) {
+                        fourInARow = false;
+                        break;
+                    }
+                }
+
+                if (fourInARow) {
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
 };
 
 int main() {
