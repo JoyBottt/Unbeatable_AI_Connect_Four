@@ -1,4 +1,5 @@
 #include <iostream>
+#include <limits>
 #include <vector>
 
 enum colors { Empty, Red, Yellow };
@@ -20,6 +21,14 @@ public:
 
     void drawBoard() {
         board.assign(rows, std::vector<colors>(colms, Empty));
+    }
+
+    void showRules() {
+    std::cout << "\nHOW TO PLAY\n\n"
+              << "Players take turns dropping a piece into a column (1-7).\n"
+              << "The piece falls to the lowest empty spot.\n"
+              << "Get four in a row (horizontal, vertical or diagonal) to win.\n"
+              << "If the board fills up with no winner, it's a draw.\n\n";
     }
 
     void printBoard() const {
@@ -51,8 +60,49 @@ public:
                 return false;
             }
         }
-        return false;
+        return true;
     }
+
+    void playGame() {
+        drawBoard();
+        colors currentPlayer = Red;
+
+        while (true) {
+            printBoard();
+            int column;
+            std::cout << "Player " << symbol(currentPlayer)
+                      << ", choose a column (1-7): ";
+
+            if (!(std::cin >> column)) {
+                if (std::cin.eof()) return;
+                std::cout << "Please enter a number from 1 to 7.\n";
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                continue;
+            }
+
+            --column;
+            if (!canPlay(column)) {
+                std::cout << "That column is full or invalid. Choose another.\n";
+                continue;
+            }
+
+            drop(column, currentPlayer);
+            if (isWin(currentPlayer)) {
+                printBoard();
+                std::cout << "\n\nPlayer " << symbol(currentPlayer) << " wins!\n\n";
+                return;
+            }
+            if (isFull()) {
+                printBoard();
+                std::cout << "The game is a draw!\n";
+                return;
+            }
+
+            currentPlayer = currentPlayer == Red ? Yellow : Red;
+        }
+    }
+
     bool isWin(colors player) const {
     const int directions[4][2] = {
         {0, 1},   // horizontal
@@ -94,11 +144,34 @@ public:
 };
 
 int main() {
-    Connect4 play1;
-    play1.drawBoard();
-
-    play1.drop(1, Yellow);
-    play1.drop(1, Red);
-    play1.drop(1, Yellow);
-    play1.printBoard();
+    int choise;
+    Connect4 play;
+    play.drawBoard();
+    std::cout << "**************************************************\n";
+    std::cout << "***************** Connect Four *******************\n";
+    std::cout << "**************************************************\n\n";
+    while (true){
+        std::cout << "Choose From The Below Options(1-4): \n";
+        std::cout << "1. Two players\n"
+                  << "2. Play vs computer (In Development)\n"
+                  << "3. How to play\n"
+                  << "4. Quit\n\n" 
+                  << "Choose : ";
+        if (!(std::cin >> choise)) {
+            if (std::cin.eof()) return 0;
+            std::cout << "Please enter a number from 1 to 4.\n";
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            continue;
+        }
+        switch(choise){
+            case 1: play.playGame(); break;
+            case 2: std::cout << "Computer play is not available yet.\n"; break;
+            case 3: play.showRules(); break;
+            case 4: std::cout << "Byee!!" ; return 0;
+            default: std::cout << "Please choose an option from 1 to 4.\n";
+        }
+    }
 }
+
+
